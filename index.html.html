@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>College Management System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f8;color:#222;font-size:14px;}
+
+/* ── APP SHELL ── */
+.app{display:none;flex-direction:column;min-height:100vh;}
+.app.active{display:flex;}
+
+/* ── LOGIN ── */
+#app-login{background:#f0f2f8;justify-content:center;align-items:center;flex-direction:column;}
+.login-top{background:#1a237e;width:100%;padding:14px 28px;display:flex;align-items:center;gap:10px;}
+.login-top .brand{color:#fff;font-size:20px;font-weight:700;}
+.login-top .brand span{color:#90caf9;}
+.login-top .sub{color:rgba(255,255,255,0.6);font-size:13px;margin-left:8px;border-left:1px solid rgba(255,255,255,0.2);padding-left:12px;}
+.login-body{flex:1;display:flex;align-items:center;justify-content:center;padding:30px 16px;width:100%;}
+.login-card{background:#fff;border:1px solid #dde1ea;border-radius:14px;padding:36px 32px;width:100%;max-width:420px;box-shadow:0 2px 16px rgba(26,35,126,0.07);}
+.login-title{font-size:22px;font-weight:700;color:#1a237e;margin-bottom:4px;}
+.login-sub{font-size:13px;color:#888;margin-bottom:24px;}
+.role-tabs{display:flex;margin-bottom:22px;border:1px solid #dde1ea;border-radius:8px;overflow:hidden;}
+.role-tab{flex:1;padding:10px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;background:#f5f6fa;color:#888;border:none;font-family:inherit;transition:all .15s;}
+.role-tab.active{background:#1a237e;color:#fff;}
+.hint-box{background:#e8eaf6;border-radius:8px;padding:12px 14px;margin-top:18px;font-size:12px;color:#3949ab;line-height:1.7;}
+.hint-box strong{color:#1a237e;}
+
+/* ── SHARED NAVBAR ── */
+.navbar{background:#1a237e;display:flex;align-items:center;min-height:52px;padding:0 16px;flex-shrink:0;}
+.navbar.student-bar{background:#1a5276;}
+.brand-nav{color:#fff;font-size:16px;font-weight:700;padding-right:14px;border-right:1px solid rgba(255,255,255,0.2);margin-right:10px;white-space:nowrap;flex-shrink:0;}
+.brand-nav span{color:#90caf9;}
+.student-bar .brand-nav span{color:#85c1e9;}
+.nav-links{display:flex;flex-wrap:wrap;overflow-x:auto;flex:1;}
+.nl{color:rgba(255,255,255,0.75);padding:14px 11px;font-size:12px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s;flex-shrink:0;}
+.nl:hover{color:#fff;background:rgba(255,255,255,0.07);}
+.nl.active{color:#fff;border-bottom-color:#90caf9;}
+.student-bar .nl.active{border-bottom-color:#85c1e9;}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;padding-left:8px;}
+.nav-user{color:rgba(255,255,255,0.85);font-size:12px;white-space:nowrap;}
+.btn-out{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:5px 11px;border-radius:5px;font-size:12px;cursor:pointer;font-family:inherit;}
+.btn-out:hover{background:rgba(255,255,255,0.2);}
+.ro-bar{background:#fff3cd;border-bottom:2px solid #ffc107;padding:7px 16px;font-size:12px;color:#856404;text-align:center;font-weight:600;}
+
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;}
+.page{display:none;max-width:1100px;margin:0 auto;padding:20px 16px 50px;}
+.page.active{display:block;}
+.ph{margin-bottom:18px;}.ph h1{font-size:19px;font-weight:700;color:#1a237e;}.ph p{color:#666;font-size:13px;margin-top:2px;}
+.student-bar~.content .ph h1{color:#1a5276;}
+
+/* ── CARDS ── */
+.card{background:#fff;border:1px solid #dde1ea;border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+.ct{font-size:14px;font-weight:700;color:#333;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.ct .dot{width:8px;height:8px;border-radius:50%;background:#1a237e;flex-shrink:0;}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+
+/* ── FORM ── */
+.fr{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:11px;}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;min-width:105px;}
+.fg label{font-size:11px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+.fg input,.fg select,.fg textarea{border:1px solid #ccc;border-radius:6px;padding:7px 9px;font-size:13px;font-family:inherit;background:#fff;color:#222;outline:none;transition:border-color .2s;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#1a237e;}
+.fg textarea{resize:vertical;}
+
+/* ── BUTTONS ── */
+.btn{padding:7px 14px;border-radius:6px;border:1px solid #ccc;background:#fff;font-size:13px;font-family:inherit;cursor:pointer;font-weight:600;transition:all .15s;white-space:nowrap;}
+.btn:hover{background:#f0f2f7;}
+.bp{background:#1a237e;color:#fff;border-color:#1a237e;}.bp:hover{background:#283593;}
+.bs{background:#27ae60;color:#fff;border-color:#27ae60;}.bs:hover{background:#1e8449;}
+.bd{border-color:#e74c3c;color:#e74c3c;}.bd:hover{background:#fef0ef;}
+.bw{background:#f39c12;color:#fff;border-color:#f39c12;}.bw:hover{background:#d68910;}
+.btn-sm{padding:5px 10px;font-size:12px;} .btn-xs{padding:3px 7px;font-size:11px;}
+
+/* ── STAT BOXES ── */
+.sb{background:#f5f6fa;border:1px solid #dde1ea;border-radius:9px;padding:12px 14px;text-align:center;}
+.sv{font-size:22px;font-weight:700;line-height:1.1;} .sl{font-size:11px;color:#888;margin-top:2px;}
+.cb{color:#1a237e;}.cg{color:#27ae60;}.cr{color:#e74c3c;}.co{color:#f39c12;}.cp{color:#8e44ad;}
+
+/* ── TABLES ── */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+table th{background:#1a237e;color:#fff;padding:8px 10px;text-align:left;font-weight:600;white-space:nowrap;}
+table th:first-child{border-radius:6px 0 0 0;}table th:last-child{border-radius:0 6px 0 0;}
+table td{padding:7px 10px;border-bottom:1px solid #eaecf4;vertical-align:middle;}
+table tr:last-child td{border-bottom:none;}
+table tr:nth-child(even) td{background:#f9fafc;}
+table tr:hover td{background:#eef1fb;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;}
+.b-pass{background:#e8f5e9;color:#1e8449;}.b-fail{background:#fde8e8;color:#c0392b;}
+.b-blue{background:#e8eaf6;color:#1a237e;}.b-med{background:#fef6e4;color:#b7770d;}
+.b-pur{background:#f3e5f5;color:#7b1fa2;}
+
+/* ── GRADES ── */
+.gO{color:#1e8449;font-weight:700;}.gA{color:#27ae60;font-weight:700;}.gB{color:#2980b9;font-weight:700;}
+.gC{color:#8e44ad;font-weight:700;}.gD{color:#f39c12;font-weight:700;}.gF{color:#e74c3c;font-weight:700;}
+
+/* ── ALERTS ── */
+.alert{border-radius:6px;padding:8px 12px;font-size:13px;margin:7px 0;display:none;}
+.alert.show{display:block;}
+.al-s{background:#e8f5e9;border:1px solid #a9dfbf;color:#1e8449;}
+.al-e{background:#fef0ef;border:1px solid #f5c6c2;color:#c0392b;}
+
+/* ── MISC ── */
+.prog-bar{background:#eaecf4;border-radius:4px;height:7px;overflow:hidden;margin-top:3px;}
+.prog-fill{height:100%;border-radius:4px;}
+.info-item{padding:7px 0;border-bottom:1px solid #f0f2f8;}
+.info-lbl{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
+.info-val{font-size:13px;color:#222;margin-top:2px;font-weight:500;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:12px;padding:20px;width:92%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:14px;color:#1a237e;}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+.search-bar{border:1px solid #ccc;border-radius:6px;padding:6px 10px;font-size:13px;font-family:inherit;outline:none;}
+.search-bar:focus{border-color:#1a237e;}
+.att-circle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:12px;font-weight:700;border:3px solid;flex-shrink:0;}
+.att-safe{border-color:#27ae60;color:#27ae60;background:#e8f5e9;}
+.att-warn{border-color:#f39c12;color:#d68910;background:#fef6e4;}
+.att-low{border-color:#e74c3c;color:#c0392b;background:#fde8e8;}
+.cgpa-big{font-size:52px;font-weight:700;color:#1a237e;line-height:1;}
+.tt-grid{display:grid;grid-template-columns:65px repeat(6,1fr);gap:3px;font-size:11px;}
+.tt-head{background:#1a237e;color:#fff;border-radius:4px;padding:6px 4px;text-align:center;font-weight:700;}
+.tt-time{background:#f0f2f8;border-radius:4px;padding:6px 4px;text-align:center;font-weight:600;color:#555;font-size:10px;}
+.tt-cell{background:#fff;border:1px solid #dde1ea;border-radius:4px;padding:5px 4px;text-align:center;min-height:46px;cursor:pointer;}
+.tt-cell:hover{background:#eef1fb;}
+.tt-cell.filled{background:#e8eaf6;}
+.tt-break{background:#f9f9f9;border-color:#eee;color:#aaa;display:flex;align-items:center;justify-content:center;}
+footer{text-align:center;color:#aaa;font-size:11px;padding:14px;border-top:1px solid #e5e7ef;margin-top:10px;}
+
+/* ── APPT STYLES ── */
+.appt-pending{background:#fff8e1;border:1px solid #ffe082;border-radius:9px;padding:14px 16px;margin-bottom:10px;}
+.appt-approved{background:#e8f5e9;border:1px solid #a9dfbf;border-radius:9px;padding:14px 16px;margin-bottom:10px;}
+.appt-slot{background:#e8f5e9;border:1px solid #a9dfbf;border-radius:8px;padding:10px 14px;min-width:175px;}
+
+@media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr;}.nl{padding:10px 8px;font-size:11px;}.tt-grid{grid-template-columns:50px repeat(3,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LOGIN APP ═══════════════ -->
+<div class="app active" id="app-login" style="flex-direction:column;">
+  <div class="login-top">
+    <div class="brand">College<span>MS</span></div>
+    <div class="sub">Student Management System — PBL Project</div>
+  </div>
+  <div class="login-body">
+    <div class="login-card">
+      <div class="login-title">Welcome Back</div>
+      <div class="login-sub">Login to access your dashboard</div>
+      <div class="role-tabs">
+        <button class="role-tab active" id="tab-teacher" onclick="setRole('teacher')">Teacher / Admin</button>
+        <button class="role-tab" id="tab-student" onclick="setRole('student')">Student</button>
+      </div>
+      <div class="fg" style="margin-bottom:12px;">
+        <label>Username / Roll Number</label>
+        <input type="text" id="l-user" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="fg" style="margin-bottom:14px;">
+        <label>Password</label>
+        <input type="password" id="l-pass" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button onclick="doLogin()" style="width:100%;padding:11px;background:#1a237e;color:#fff;border:none;border-radius:7px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">Login</button>
+      <div class="alert al-e" id="l-err" style="margin-top:10px;"></div>
+      <div class="hint-box" id="l-hint">
+        <strong>Default Teacher Login:</strong><br>
+        Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+  <footer>College MS — PBL Project — 6th Semester — Computer Science &amp; IT</footer>
+</div>
+
+<!-- ═══════════════ TEACHER APP ═══════════════ -->
+<div class="app" id="app-teacher">
+  <div class="navbar">
+    <div class="brand-nav">College<span>MS</span></div>
+    <div class="nav-links">
+      <div class="nl active" onclick="tShow('dashboard')">Dashboard</div>
+      <div class="nl" onclick="tShow('students')">Students</div>
+      <div class="nl" onclick="tShow('marks')">Marks</div>
+      <div class="nl" onclick="tShow('attendance')">Attendance</div>
+      <div class="nl" onclick="tShow('timetable')">Timetable</div>
+      <div class="nl" onclick="tShow('fees')">Fees</div>
+      <div class="nl" onclick="tShow('notices')">Notices</div>
+      <div class="nl" onclick="tShow('appointments')">Appointments <span id="t-appt-badge" style="background:#e74c3c;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:2px;display:none;">0</span></div>
+      <div class="nl" onclick="tShow('settings')">Settings</div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="t-nav-user"></span>
+      <button class="btn-out" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="content" id="t-content">
+
+    <!-- T: DASHBOARD -->
+    <div class="page active" id="t-page-dashboard">
+      <div class="ph"><h1>Teacher Dashboard</h1><p>Overview of all students and academic records.</p></div>
+      <div class="g4" style="margin-bottom:14px;">
+        <div class="sb"><div class="sv cb" id="td-total">0</div><div class="sl">Total Students</div></div>
+        <div class="sb"><div class="sv cg" id="td-pass">0</div><div class="sl">Passing</div></div>
+        <div class="sb"><div class="sv cr" id="td-fail">0</div><div class="sl">Failing</div></div>
+        <div class="sb"><div class="sv co" id="td-avg">—</div><div class="sl">Class Avg %</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct"><span class="dot"></span>Class Performance</div><canvas id="t-dash-chart" style="max-height:200px;"></canvas></div>
+        <div class="card"><div class="ct"><span class="dot"></span>Pass / Fail Ratio</div><canvas id="t-pf-chart" style="max-height:200px;"></canvas></div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Recent Students</div><div id="t-recent"></div></div>
+    </div>
+
+    <!-- T: STUDENTS -->
+    <div class="page" id="t-page-students">
+      <div class="ph"><h1>Student Management</h1><p>Add, edit or remove student accounts.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Add New Student</div>
+        <div class="fr">
+          <div class="fg" style="flex:2;"><label>Full Name</label><input id="s-name" placeholder="Student full name"/></div>
+          <div class="fg"><label>Roll Number</label><input id="s-roll" placeholder="e.g. 21CS001"/></div>
+          <div class="fg"><label>Login Password</label><input type="password" id="s-pass" placeholder="Set password"/></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Branch</label><input id="s-branch" placeholder="e.g. B.Tech CSE"/></div>
+          <div class="fg"><label>Semester</label><select id="s-sem"><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option selected>6th</option><option>7th</option><option>8th</option></select></div>
+          <div class="fg"><label>Section</label><input id="s-section" placeholder="A"/></div>
+          <div class="fg"><label>Mobile</label><input id="s-mobile" placeholder="Mobile number"/></div>
+          <div class="fg"><label>DOB</label><input type="date" id="s-dob"/></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Father's Name</label><input id="s-father" placeholder="Father name"/></div>
+          <div class="fg"><label>Mother's Name</label><input id="s-mother" placeholder="Mother name"/></div>
+          <div class="fg"><label>Category</label><select id="s-cat"><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select></div>
+          <div class="fg" style="flex:2;"><label>Address</label><input id="s-address" placeholder="Full address"/></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn bs" onclick="addStudent()">+ Add Student</button>
+          <button class="btn bw" onclick="loadSampleStudents()">Load Sample Data</button>
+        </div>
+        <div class="alert al-s" id="s-ok"></div>
+        <div class="alert al-e" id="s-err"></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div class="ct" style="margin-bottom:0;"><span class="dot"></span>All Students</div>
+          <input class="search-bar" id="s-search" placeholder="Search name or roll..." oninput="renderStudents()"/>
+        </div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Name</th><th>Roll</th><th>Branch</th><th>Sem</th><th>Section</th><th>Mobile</th><th>Actions</th></tr></thead><tbody id="s-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- T: MARKS -->
+    <div class="page" id="t-page-marks">
+      <div class="ph"><h1>Marks Management</h1><p>Add and manage subject marks for each student.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Add / Update Marks</div>
+        <div class="fr">
+          <div class="fg"><label>Student</label><select id="m-stu"><option value="">-- Select --</option></select></div>
+          <div class="fg" style="flex:2;"><label>Subject</label><input id="m-subj" placeholder="e.g. Data Structures"/></div>
+          <div class="fg"><label>Code</label><input id="m-code" placeholder="CS301"/></div>
+          <div class="fg"><label>Credits</label><input type="number" id="m-cr" value="4" min="1" max="6"/></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Internal /30</label><input type="number" id="m-int" min="0" max="30"/></div>
+          <div class="fg"><label>External /70</label><input type="number" id="m-ext" min="0" max="70"/></div>
+          <div class="fg"><label>CWS /25</label><input type="number" id="m-cws" min="0" max="25"/></div>
+          <div class="fg"><label>Practical /25</label><input type="number" id="m-prac" min="0" max="25"/></div>
+        </div>
+        <button class="btn bs" onclick="addMark()">Save Marks</button>
+        <div class="alert al-s" id="m-ok"></div><div class="alert al-e" id="m-err"></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div class="ct" style="margin-bottom:0;"><span class="dot"></span>All Marks</div>
+          <select id="m-filter" onchange="renderMarks()" style="border:1px solid #ccc;border-radius:6px;padding:5px 9px;font-size:13px;font-family:inherit;outline:none;"><option value="all">All Students</option></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Student</th><th>Roll</th><th>Subject</th><th>Code</th><th>Cr</th><th>Int</th><th>Ext</th><th>CWS</th><th>Prac</th><th>Total</th><th>Grade</th><th>Status</th><th>Del</th></tr></thead><tbody id="m-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- T: ATTENDANCE -->
+    <div class="page" id="t-page-attendance">
+      <div class="ph"><h1>Attendance Management</h1><p>Mark and track student attendance per subject.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Mark Attendance</div>
+        <div class="fr">
+          <div class="fg"><label>Student</label><select id="a-stu"><option value="">-- Select --</option></select></div>
+          <div class="fg"><label>Subject</label><select id="a-subj"><option value="">-- Select --</option></select></div>
+          <div class="fg"><label>Date</label><input type="date" id="a-date"/></div>
+          <div class="fg"><label>Status</label><select id="a-status"><option value="present">Present</option><option value="absent">Absent</option><option value="medical">Medical</option></select></div>
+          <div class="fg"><label>Type</label><select id="a-type"><option value="lecture">Lecture</option><option value="lab">Lab</option><option value="tutorial">Tutorial</option></select></div>
+          <div><button class="btn bs" onclick="markAtt()" style="margin-top:18px;">Mark</button></div>
+        </div>
+        <div class="alert al-s" id="a-ok"></div><div class="alert al-e" id="a-err"></div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Summary</div>
+        <div style="margin-bottom:10px;"><select id="a-view-stu" onchange="renderAttSummary()" style="border:1px solid #ccc;border-radius:6px;padding:6px 9px;font-size:13px;font-family:inherit;outline:none;"><option value="all">All Students</option></select></div>
+        <div id="a-summary"></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 0;"><div class="ct" style="margin-bottom:8px;"><span class="dot"></span>Log</div></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Student</th><th>Roll</th><th>Subject</th><th>Date</th><th>Type</th><th>Status</th><th>Del</th></tr></thead><tbody id="a-log"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- T: TIMETABLE -->
+    <div class="page" id="t-page-timetable">
+      <div class="ph"><h1>Class Timetable</h1><p>Manage the weekly class schedule.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Add Slot</div>
+        <div class="fr">
+          <div class="fg"><label>Day</label><select id="tt-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
+          <div class="fg"><label>Time</label><select id="tt-time"><option>9:00-10:00</option><option>10:00-11:00</option><option>11:00-12:00</option><option>12:00-1:00</option><option>1:00-2:00</option><option>2:00-3:00</option><option>3:00-4:00</option><option>4:00-5:00</option></select></div>
+          <div class="fg" style="flex:2;"><label>Subject</label><input id="tt-subj" placeholder="Subject name"/></div>
+          <div class="fg"><label>Faculty</label><input id="tt-fac" placeholder="Faculty name"/></div>
+          <div class="fg"><label>Room</label><input id="tt-room" placeholder="Room no."/></div>
+          <div><button class="btn bp" onclick="addTT()" style="margin-top:18px;">Add</button></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm bw" onclick="loadSampleTT()">Sample Timetable</button>
+          <button class="btn btn-sm bd" onclick="clearTT()">Clear All</button>
+        </div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Weekly Schedule</div><div id="tt-display" class="tw"></div></div>
+    </div>
+
+    <!-- T: FEES -->
+    <div class="page" id="t-page-fees">
+      <div class="ph"><h1>Fee Management</h1><p>Track fee payments for all students.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Add Fee Record</div>
+        <div class="fr">
+          <div class="fg"><label>Student</label><select id="f-stu"><option value="">-- Select --</option></select></div>
+          <div class="fg" style="flex:2;"><label>Fee Type</label><input id="f-type" placeholder="e.g. Tuition Fee"/></div>
+          <div class="fg"><label>Amount ₹</label><input type="number" id="f-amt"/></div>
+          <div class="fg"><label>Paid ₹</label><input type="number" id="f-paid" value="0"/></div>
+          <div class="fg"><label>Status</label><select id="f-status"><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="partial">Partial</option></select></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Due Date</label><input type="date" id="f-due"/></div>
+          <div class="fg"><label>Pay Date</label><input type="date" id="f-paydate"/></div>
+          <div class="fg"><label>Receipt No.</label><input id="f-receipt" placeholder="REC001"/></div>
+          <div class="fg"><label>Semester</label><input id="f-sem" placeholder="6th Sem"/></div>
+        </div>
+        <button class="btn bs" onclick="addFee()">+ Add Fee</button>
+        <div class="alert al-s" id="f-ok"></div><div class="alert al-e" id="f-err"></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div class="ct" style="margin-bottom:0;"><span class="dot"></span>Fee Records</div>
+          <select id="f-filter" onchange="renderFees()" style="border:1px solid #ccc;border-radius:6px;padding:5px 9px;font-size:13px;font-family:inherit;outline:none;"><option value="all">All Students</option></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>Student</th><th>Roll</th><th>Type</th><th>Sem</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due</th><th>Status</th><th>Del</th></tr></thead><tbody id="f-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- T: NOTICES -->
+    <div class="page" id="t-page-notices">
+      <div class="ph"><h1>Notice Board</h1><p>Post announcements visible to all students.</p></div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Post Notice</div>
+        <div class="fr">
+          <div class="fg" style="flex:3;"><label>Title</label><input id="n-title" placeholder="Notice title"/></div>
+          <div class="fg"><label>Date</label><input type="date" id="n-date"/></div>
+          <div class="fg"><label>Category</label><select id="n-cat"><option value="exam">Exam</option><option value="assignment">Assignment</option><option value="event">Event</option><option value="holiday">Holiday</option><option value="general">General</option></select></div>
+        </div>
+        <div class="fr"><div class="fg" style="flex:1;"><label>Details</label><textarea id="n-detail" rows="2" placeholder="Optional details..."></textarea></div></div>
+        <button class="btn bp" onclick="addNotice()">+ Post Notice</button>
+      </div>
+      <div id="n-list"></div>
+    </div>
+
+    <!-- T: APPOINTMENTS -->
+    <div class="page" id="t-page-appointments">
+      <div class="ph"><h1>Appointment Management</h1><p>Manage student meeting requests and assign time slots.</p></div>
+      <div class="g4" style="margin-bottom:14px;">
+        <div class="sb"><div class="sv cb" id="ap-total">0</div><div class="sl">Total</div></div>
+        <div class="sb"><div class="sv co" id="ap-pending">0</div><div class="sl">Pending</div></div>
+        <div class="sb"><div class="sv cg" id="ap-approved">0</div><div class="sl">Approved</div></div>
+        <div class="sb"><div class="sv cr" id="ap-done">0</div><div class="sl">Completed</div></div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Add My Free Time Slots</div>
+        <div class="fr">
+          <div class="fg"><label>Day</label><select id="sl-day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div>
+          <div class="fg"><label>Date</label><input type="date" id="sl-date"/></div>
+          <div class="fg"><label>From</label><input type="time" id="sl-from" value="10:00"/></div>
+          <div class="fg"><label>To</label><input type="time" id="sl-to" value="11:00"/></div>
+          <div class="fg"><label>Room / Location</label><input id="sl-room" placeholder="e.g. Room 204"/></div>
+          <div class="fg"><label>Max Students</label><input type="number" id="sl-max" value="1" min="1" max="10"/></div>
+          <div><button class="btn bs" onclick="addSlot()" style="margin-top:18px;">+ Add Slot</button></div>
+        </div>
+        <div class="alert al-s" id="sl-ok"></div>
+        <div id="slots-list" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Pending Requests</div>
+        <div id="pending-appts"><p style="color:#aaa;font-size:13px;">No pending requests.</p></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div class="ct" style="margin-bottom:0;"><span class="dot"></span>All Appointments</div>
+          <select id="ap-filter" onchange="renderAppts()" style="border:1px solid #ccc;border-radius:6px;padding:5px 9px;font-size:13px;font-family:inherit;outline:none;"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select>
+        </div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Student</th><th>Roll</th><th>Reason</th><th>Urgency</th><th>Requested</th><th>Preferred</th><th>Assigned Slot</th><th>Room</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ap-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- T: SETTINGS -->
+    <div class="page" id="t-page-settings">
+      <div class="ph"><h1>Settings</h1><p>Manage accounts and system preferences.</p></div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct"><span class="dot"></span>Change My Password</div>
+          <div class="fg" style="margin-bottom:9px;"><label>Current Password</label><input type="password" id="cp-old"/></div>
+          <div class="fg" style="margin-bottom:9px;"><label>New Password</label><input type="password" id="cp-new"/></div>
+          <div class="fg" style="margin-bottom:11px;"><label>Confirm Password</label><input type="password" id="cp-conf"/></div>
+          <button class="btn bp" onclick="changePass()">Update Password</button>
+          <div class="alert al-s" id="cp-ok"></div><div class="alert al-e" id="cp-err"></div>
+        </div>
+        <div class="card">
+          <div class="ct"><span class="dot"></span>Add Teacher Account</div>
+          <div class="fg" style="margin-bottom:9px;"><label>Name</label><input id="t-name" placeholder="Teacher name"/></div>
+          <div class="fg" style="margin-bottom:9px;"><label>Username</label><input id="t-uname" placeholder="username"/></div>
+          <div class="fg" style="margin-bottom:11px;"><label>Password</label><input type="password" id="t-tpass"/></div>
+          <button class="btn bs" onclick="addTeacher()">+ Add Teacher</button>
+          <div class="alert al-s" id="t-ok"></div><div class="alert al-e" id="t-err"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Danger Zone</div>
+        <p style="color:#666;font-size:13px;margin-bottom:11px;">These actions are permanent and cannot be undone.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn bd" onclick="if(confirm('Delete ALL students?')){students=[];saveAll();renderStudents();}">Clear Students</button>
+          <button class="btn bd" onclick="if(confirm('Clear ALL marks?')){allMarks=[];saveAll();renderMarks();}">Clear Marks</button>
+          <button class="btn bd" onclick="if(confirm('Clear ALL attendance?')){allAtt=[];saveAll();}">Clear Attendance</button>
+          <button class="btn bd" onclick="if(confirm('Clear ALL fees?')){allFees=[];saveAll();renderFees();}">Clear Fees</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end t-content -->
+</div><!-- end app-teacher -->
+
+<!-- ═══════════════ STUDENT APP ═══════════════ -->
+<div class="app" id="app-student">
+  <div class="navbar student-bar">
+    <div class="brand-nav">College<span>MS</span></div>
+    <div class="nav-links">
+      <div class="nl active" onclick="sShow('dashboard')">Dashboard</div>
+      <div class="nl" onclick="sShow('profile')">My Profile</div>
+      <div class="nl" onclick="sShow('marks')">My Marks</div>
+      <div class="nl" onclick="sShow('attendance')">Attendance</div>
+      <div class="nl" onclick="sShow('fees')">My Fees</div>
+      <div class="nl" onclick="sShow('cgpa')">CGPA</div>
+      <div class="nl" onclick="sShow('notices')">Notices</div>
+      <div class="nl" onclick="sShow('appointments')">Appointments <span id="s-appt-badge" style="background:#27ae60;color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:2px;display:none;">✓</span></div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-user" id="s-nav-user"></span>
+      <button class="btn-out" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="ro-bar">🔒 View-Only Mode — Contact your teacher to update any information</div>
+  <div class="content" id="s-content">
+
+    <!-- S: DASHBOARD -->
+    <div class="page active" id="s-page-dashboard">
+      <div class="ph"><h1 id="s-welcome">Welcome!</h1><p>Your academic summary.</p></div>
+      <div class="g4" style="margin-bottom:14px;">
+        <div class="sb"><div class="sv cb" id="s-cgpa">—</div><div class="sl">SGPA</div></div>
+        <div class="sb"><div class="sv cg" id="s-att">—</div><div class="sl">Attendance %</div></div>
+        <div class="sb"><div class="sv cp" id="s-avg">—</div><div class="sl">Marks Avg %</div></div>
+        <div class="sb"><div class="sv co" id="s-subs">0</div><div class="sl">Subjects</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct"><span class="dot"></span>Subject-wise Marks</div><canvas id="s-marks-chart" style="max-height:200px;"></canvas></div>
+        <div class="card"><div class="ct"><span class="dot"></span>Attendance Overview</div><canvas id="s-att-chart" style="max-height:200px;"></canvas></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct"><span class="dot"></span>Quick Marks</div><div id="s-quick-marks"></div></div>
+        <div class="card"><div class="ct"><span class="dot"></span>Latest Notices</div><div id="s-quick-notices"></div></div>
+      </div>
+    </div>
+
+    <!-- S: PROFILE -->
+    <div class="page" id="s-page-profile">
+      <div class="ph"><h1>My Profile</h1><p>Your personal and academic details.</p></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+          <div id="s-avatar" style="width:68px;height:68px;border-radius:50%;background:#1a5276;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:700;flex-shrink:0;">?</div>
+          <div><div style="font-size:19px;font-weight:700;" id="s-pname">—</div><div style="color:#666;font-size:13px;margin-top:2px;" id="s-psub">—</div></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="ct"><span class="dot"></span>Personal Info</div><div id="s-personal" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div></div>
+        <div class="card"><div class="ct"><span class="dot"></span>Academic Info</div><div id="s-academic" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div></div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Parent Details</div><div id="s-parent" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div></div>
+    </div>
+
+    <!-- S: MARKS -->
+    <div class="page" id="s-page-marks">
+      <div class="ph"><h1>My Marks</h1><p>Subject-wise marks and result.</p></div>
+      <div class="g4" id="s-marks-stats" style="margin-bottom:14px;"></div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 0;"><div class="ct"><span class="dot"></span>Marks Sheet</div></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Subject</th><th>Code</th><th>Cr</th><th>Int/30</th><th>Ext/70</th><th>CWS/25</th><th>Prac/25</th><th>Total/100</th><th>Grade</th><th>Pts</th><th>Status</th></tr></thead><tbody id="s-m-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- S: ATTENDANCE -->
+    <div class="page" id="s-page-attendance">
+      <div class="ph"><h1>My Attendance</h1><p>Subject-wise attendance record.</p></div>
+      <div id="s-att-summary" style="margin-bottom:14px;"></div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 0;"><div class="ct"><span class="dot"></span>Attendance Log</div></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Date</th><th>Subject</th><th>Type</th><th>Status</th></tr></thead><tbody id="s-att-log"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- S: FEES -->
+    <div class="page" id="s-page-fees">
+      <div class="ph"><h1>My Fee Details</h1><p>Fee payment status and records.</p></div>
+      <div class="g4" id="s-fee-stats" style="margin-bottom:14px;"></div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:12px 16px 0;"><div class="ct"><span class="dot"></span>Fee Records</div></div>
+        <div class="tw"><table><thead><tr><th>#</th><th>Fee Type</th><th>Sem</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th></tr></thead><tbody id="s-f-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- S: CGPA -->
+    <div class="page" id="s-page-cgpa">
+      <div class="ph"><h1>My CGPA</h1><p>Grade points and SGPA from current marks.</p></div>
+      <div class="g2">
+        <div class="card" style="text-align:center;padding:24px;">
+          <div class="cgpa-big" id="s-cgpa-val">—</div>
+          <div style="font-size:13px;color:#888;margin-top:5px;">Current Semester SGPA</div>
+          <div style="margin:12px 0;background:#eaecf4;border-radius:8px;height:11px;overflow:hidden;"><div id="s-cgpa-bar" style="height:100%;border-radius:8px;background:#1a5276;width:0%;transition:width .5s;"></div></div>
+          <div style="font-size:12px;color:#888;">Out of 10.0</div>
+          <div style="margin-top:10px;font-size:16px;font-weight:700;" id="s-cgpa-class"></div>
+        </div>
+        <div class="card"><div class="ct"><span class="dot"></span>Grade Points</div><div id="s-grade-pts"></div></div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Subject-wise Chart</div><canvas id="s-cgpa-chart" style="max-height:220px;"></canvas></div>
+    </div>
+
+    <!-- S: NOTICES -->
+    <div class="page" id="s-page-notices">
+      <div class="ph"><h1>Notice Board</h1><p>Announcements from your teachers.</p></div>
+      <div id="s-notices"><p style="color:#aaa;font-size:13px;">No notices yet.</p></div>
+    </div>
+
+    <!-- S: APPOINTMENTS -->
+    <div class="page" id="s-page-appointments">
+      <div class="ph"><h1>Appointment Requests</h1><p>Request a meeting with your professor — get a confirmed slot, no searching needed!</p></div>
+      <div style="background:#e8eaf6;border-radius:9px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#1a237e;line-height:1.8;">
+        <strong>How it works:</strong> Submit a request → Teacher assigns you a free time slot → You see the confirmed date, time &amp; room here.
+      </div>
+      <div class="card">
+        <div class="ct"><span class="dot"></span>Raise New Request</div>
+        <div class="fr">
+          <div class="fg" style="flex:2;"><label>Reason for Meeting</label>
+            <select id="ap-reason"><option value="">-- Select reason --</option><option>Marks / Result Query</option><option>Attendance Issue</option><option>Project Guidance</option><option>Assignment Help</option><option>Internship / Placement Guidance</option><option>Personal Academic Issue</option><option>Fee Related Query</option><option>Backlog / Re-exam Query</option><option>Other</option></select>
+          </div>
+          <div class="fg"><label>Preferred Date</label><input type="date" id="ap-pref"/></div>
+          <div class="fg"><label>Urgency</label><select id="ap-urgency"><option value="low">Low — Anytime</option><option value="medium" selected>Medium — This week</option><option value="high">High — Urgent</option></select></div>
+        </div>
+        <div class="fg" style="margin-bottom:12px;"><label>Additional Details (optional)</label><textarea id="ap-desc" rows="2" placeholder="Briefly describe your issue so the teacher can prepare..."></textarea></div>
+        <button class="btn bp" onclick="raiseAppt()">Submit Request</button>
+        <div class="alert al-s" id="ap-ok"></div><div class="alert al-e" id="ap-err"></div>
+      </div>
+      <div class="card"><div class="ct"><span class="dot"></span>Available Teacher Slots</div><div id="s-avail-slots"><p style="color:#aaa;font-size:13px;">No slots available yet.</p></div></div>
+      <div class="card"><div class="ct"><span class="dot"></span>My Appointment History</div><div id="s-my-appts"><p style="color:#aaa;font-size:13px;">No requests yet.</p></div></div>
+    </div>
+
+  </div><!-- end s-content -->
+</div><!-- end app-student -->
+
+<!-- Edit Student Modal -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal">
+    <h3>Edit Student</h3>
+    <div class="fr"><div class="fg"><label>Name</label><input id="e-name"/></div><div class="fg"><label>Roll</label><input id="e-roll"/></div></div>
+    <div class="fr"><div class="fg"><label>Branch</label><input id="e-branch"/></div><div class="fg"><label>Semester</label><select id="e-sem"><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option><option>5th</option><option>6th</option><option>7th</option><option>8th</option></select></div><div class="fg"><label>Section</label><input id="e-sec"/></div></div>
+    <div class="fr"><div class="fg"><label>Mobile</label><input id="e-mob"/></div><div class="fg"><label>Email</label><input id="e-email"/></div></div>
+    <div class="fg" style="margin-bottom:4px;"><label>New Password (blank = keep current)</label><input type="password" id="e-pass" placeholder="Leave blank to keep"/></div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn bp" onclick="saveEdit()">Save</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════ DATA ═══════════
+const DB={
+  get:k=>{ try{return JSON.parse(localStorage.getItem('cms_'+k));}catch(e){return null;} },
+  set:(k,v)=>localStorage.setItem('cms_'+k,JSON.stringify(v)),
+  load:(k,d)=>{ const v=DB.get(k); return v!==null?v:d; }
+};
+let students    = DB.load('students',[]);
+let allMarks    = DB.load('allMarks',[]);
+let allAtt      = DB.load('allAtt',[]);
+let allFees     = DB.load('allFees',[]);
+let notices     = DB.load('notices',[]);
+let appointments= DB.load('appointments',[]);
+let freeSlots   = DB.load('freeSlots',[]);
+let timetable   = DB.load('timetable',[]);
+
+function saveAll(){
+  DB.set('students',students); DB.set('allMarks',allMarks);
+  DB.set('allAtt',allAtt); DB.set('allFees',allFees);
+  DB.set('notices',notices); DB.set('appointments',appointments);
+  DB.set('freeSlots',freeSlots); DB.set('timetable',timetable);
+}
+
+// ═══════════ HELPERS ═══════════
+const uid=()=>Date.now()+Math.floor(Math.random()*9999);
+function shA(id,msg,dur=2800){const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),dur);}
+function calcG(t){if(t>=90)return{g:'O',p:10};if(t>=80)return{g:'A+',p:9};if(t>=70)return{g:'A',p:8};if(t>=60)return{g:'B+',p:7};if(t>=50)return{g:'B',p:6};if(t>=40)return{g:'C',p:5};if(t>=33)return{g:'D',p:4};return{g:'F',p:0};}
+function gCls(g){return{O:'gO','A+':'gO',A:'gA','B+':'gA',B:'gB',C:'gC',D:'gD',F:'gF'}[g]||'gF';}
+function iRow(l,v){return`<div class="info-item"><div class="info-lbl">${l}</div><div class="info-val">${v||'—'}</div></div>`;}
+const NC={exam:'b-fail',assignment:'b-blue',event:'b-pass',holiday:'b-med',general:'b-pur'};
+const today=()=>new Date().toISOString().split('T')[0];
+
+// ═══════════ SESSION ═══════════
+let session=null;
+function setRole(r){
+  document.getElementById('tab-teacher').classList.toggle('active',r==='teacher');
+  document.getElementById('tab-student').classList.toggle('active',r==='student');
+  document.getElementById('l-hint').style.display=r==='teacher'?'block':'none';
+  document.getElementById('l-user').placeholder=r==='teacher'?'Enter username':'Enter Roll Number';
+  document.getElementById('l-err').classList.remove('show');
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+  document.getElementById('l-user').focus();
+}
+let _loginRole='teacher';
+document.getElementById('tab-teacher').onclick=()=>{_loginRole='teacher';setRole('teacher');};
+document.getElementById('tab-student').onclick=()=>{_loginRole='student';setRole('student');};
+
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value.trim();
+  if(!u||!p){shA('l-err','Please enter username and password.');document.getElementById('l-err').classList.add('show');return;}
+  if(_loginRole==='teacher'){
+    const list=DB.load('teachers',[{username:'admin',password:'admin123',name:'Administrator'}]);
+    const found=list.find(t=>t.username===u&&t.password===p);
+    if(!found){document.getElementById('l-err').textContent='Invalid username or password.';document.getElementById('l-err').classList.add('show');return;}
+    session={role:'teacher',username:u,name:found.name};
+    document.getElementById('t-nav-user').textContent='Welcome, '+found.name;
+    switchApp('teacher');
+  } else {
+    const found=students.find(s=>s.roll===u&&s.password===p);
+    if(!found){document.getElementById('l-err').textContent='Invalid Roll Number or password. Contact your teacher.';document.getElementById('l-err').classList.add('show');return;}
+    session={role:'student',id:found.id,roll:u,name:found.name};
+    document.getElementById('s-nav-user').textContent=found.name;
+    document.getElementById('s-welcome').textContent='Welcome, '+found.name.split(' ')[0]+'!';
+    switchApp('student');
+    sShow('dashboard');
+  }
+}
+
+function doLogout(){
+  session=null;
+  ['app-teacher','app-student'].forEach(id=>{document.getElementById(id).classList.remove('active');});
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+  setRole('teacher'); _loginRole='teacher';
+  document.getElementById('app-login').classList.add('active');
+}
+
+function switchApp(role){
+  document.getElementById('app-login').classList.remove('active');
+  document.getElementById('app-teacher').classList.remove('active');
+  document.getElementById('app-student').classList.remove('active');
+  document.getElementById('app-'+role).classList.add('active');
+  if(role==='teacher'){tShow('dashboard');}
+  if(role==='student'){sRenderDash();}
+}
+
+// ═══════════ TEACHER NAV ═══════════
+function tShow(id){
+  document.querySelectorAll('#t-content .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#app-teacher .nl').forEach(n=>n.classList.remove('active'));
+  document.getElementById('t-page-'+id).classList.add('active');
+  document.querySelectorAll('#app-teacher .nl').forEach(n=>{if(n.textContent.trim().toLowerCase().startsWith(id.substring(0,4)))n.classList.add('active');});
+  const m={
+    dashboard:tRenderDash,
+    students:()=>{renderStudents();fillDrops();},
+    marks:()=>{fillDrops();renderMarks();},
+    attendance:()=>{fillDrops();renderAttSummary();renderAttLog();},
+    timetable:renderTT,
+    fees:()=>{fillDrops();renderFees();},
+    notices:renderNotices,
+    appointments:()=>{renderSlots();renderPending();renderAppts();renderApptStats();},
+    settings:()=>{}
+  };
+  if(m[id])m[id]();
+}
+
+// ═══════════ STUDENT NAV ═══════════
+function sShow(id){
+  document.querySelectorAll('#s-content .page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#app-student .nl').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-page-'+id).classList.add('active');
+  document.querySelectorAll('#app-student .nl').forEach(n=>{if(n.textContent.trim().toLowerCase().startsWith(id.substring(0,4)))n.classList.add('active');});
+  const m={dashboard:sRenderDash,profile:sRenderProfile,marks:sRenderMarks,attendance:sRenderAtt,fees:sRenderFees,cgpa:sRenderCGPA,notices:sRenderNotices,appointments:sRenderAppts};
+  if(m[id])m[id]();
+}
+
+// ═══════════ FILL DROPDOWNS ═══════════
+function fillDrops(){
+  const opts=students.map(s=>`<option value="${s.id}">${s.name} (${s.roll})</option>`).join('');
+  ['m-stu','a-stu','f-stu'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">-- Select --</option>'+opts;});
+  ['m-filter','f-filter','a-view-stu'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="all">All Students</option>'+opts;});
+  const aSubj=document.getElementById('a-stu');
+  if(aSubj&&!aSubj._bound){aSubj._bound=true;aSubj.addEventListener('change',()=>{const sid=aSubj.value;const subs=[...new Set(allMarks.filter(m=>m.sid===sid).map(m=>m.subj))];document.getElementById('a-subj').innerHTML='<option value="">-- Select --</option>'+subs.map(s=>`<option>${s}</option>`).join('');});}
+}
+
+// ═══════════ STUDENTS ═══════════
+function addStudent(){
+  const name=document.getElementById('s-name').value.trim();
+  const roll=document.getElementById('s-roll').value.trim();
+  const pass=document.getElementById('s-pass').value.trim();
+  if(!name||!roll||!pass){shA('s-err','Name, roll and password are required.');return;}
+  if(students.find(s=>s.roll===roll)){shA('s-err','Roll number already exists.');return;}
+  students.push({id:uid(),name,roll,password:pass,branch:document.getElementById('s-branch').value.trim(),sem:document.getElementById('s-sem').value,section:document.getElementById('s-section').value.trim(),mobile:document.getElementById('s-mobile').value.trim(),dob:document.getElementById('s-dob').value,father:document.getElementById('s-father').value.trim(),mother:document.getElementById('s-mother').value.trim(),category:document.getElementById('s-cat').value,address:document.getElementById('s-address').value.trim()});
+  saveAll();
+  ['s-name','s-roll','s-pass','s-branch','s-section','s-mobile','s-address','s-father','s-mother'].forEach(id=>document.getElementById(id).value='');
+  renderStudents();fillDrops();
+  shA('s-ok','Student added! Login: Roll='+roll+', Pass='+pass);
+}
+let editId=null;
+function openEdit(id){const s=students.find(x=>x.id==id);if(!s)return;editId=id;['name','roll','branch','sec','mob','email'].forEach(f=>{const el=document.getElementById('e-'+f);if(el)el.value=s[f==='sec'?'section':f==='mob'?'mobile':f]||'';});document.getElementById('e-sem').value=s.sem||'6th';document.getElementById('e-pass').value='';document.getElementById('edit-modal').classList.add('show');}
+function closeModal(){document.getElementById('edit-modal').classList.remove('show');editId=null;}
+function saveEdit(){const s=students.find(x=>x.id==editId);if(!s)return;s.name=document.getElementById('e-name').value.trim()||s.name;s.roll=document.getElementById('e-roll').value.trim()||s.roll;s.branch=document.getElementById('e-branch').value.trim();s.sem=document.getElementById('e-sem').value;s.section=document.getElementById('e-sec').value.trim();s.mobile=document.getElementById('e-mob').value.trim();s.email=document.getElementById('e-email').value.trim();const np=document.getElementById('e-pass').value.trim();if(np)s.password=np;saveAll();closeModal();renderStudents();fillDrops();}
+function delStudent(id){if(!confirm('Delete student and all records?'))return;students=students.filter(s=>s.id!=id);allMarks=allMarks.filter(m=>m.sid!=id);allAtt=allAtt.filter(a=>a.sid!=id);allFees=allFees.filter(f=>f.sid!=id);saveAll();renderStudents();fillDrops();}
+function renderStudents(){
+  const q=document.getElementById('s-search')?.value.toLowerCase()||'';
+  const tb=document.getElementById('s-body');
+  let list=students;if(q)list=list.filter(s=>s.name.toLowerCase().includes(q)||s.roll.toLowerCase().includes(q));
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#aaa;padding:18px;">No students found.</td></tr>';return;}
+  tb.innerHTML=list.map((s,i)=>`<tr><td>${i+1}</td><td><strong>${s.name}</strong></td><td>${s.roll}</td><td>${s.branch||'—'}</td><td>${s.sem||'—'} Sem</td><td>${s.section||'—'}</td><td>${s.mobile||'—'}</td><td style="white-space:nowrap;"><button class="btn btn-xs bp" onclick="openEdit('${s.id}')" style="margin-right:3px;">Edit</button><button class="btn btn-xs bd" onclick="delStudent('${s.id}')">Del</button></td></tr>`).join('');
+}
+function loadSampleStudents(){
+  const sp=[{name:'Rahul Sharma',roll:'21CS001',pass:'rahul123',branch:'B.Tech CSE',section:'A'},{name:'Priya Patel',roll:'21CS002',pass:'priya123',branch:'B.Tech CSE',section:'A'},{name:'Arjun Singh',roll:'21CS003',pass:'arjun123',branch:'B.Tech CSE',section:'B'},{name:'Neha Verma',roll:'21CS004',pass:'neha123',branch:'B.Tech CSE',section:'B'}];
+  sp.forEach(x=>{if(!students.find(s=>s.roll===x.roll))students.push({id:uid(),name:x.name,roll:x.roll,password:x.pass,branch:x.branch,sem:'6th',section:x.section,mobile:'9876543210',father:'Guardian',mother:'Guardian',category:'General',dob:'',address:'Jaipur, Rajasthan'});});
+  const subs=[{subj:'Data Structures',code:'CS301',credits:4},{subj:'Computer Networks',code:'CS302',credits:4},{subj:'DBMS',code:'CS304',credits:4},{subj:'Operating Systems',code:'CS303',credits:4},{subj:'Software Engineering',code:'CS305',credits:3}];
+  students.forEach(s=>{subs.forEach(sub=>{if(!allMarks.find(m=>m.sid===s.id&&m.subj===sub.subj)){allMarks.push({id:uid(),sid:s.id,subj:sub.subj,code:sub.code,credits:sub.credits,internal:18+Math.floor(Math.random()*10),external:45+Math.floor(Math.random()*20),cws:15+Math.floor(Math.random()*8),practical:0});}});});
+  saveAll();renderStudents();fillDrops();shA('s-ok','Sample data loaded!');
+}
+
+// ═══════════ MARKS ═══════════
+function addMark(){
+  const sid=document.getElementById('m-stu').value,subj=document.getElementById('m-subj').value.trim();
+  const intv=parseFloat(document.getElementById('m-int').value),extv=parseFloat(document.getElementById('m-ext').value);
+  if(!sid){shA('m-err','Select a student.');return;}if(!subj){shA('m-err','Enter subject.');return;}
+  if(isNaN(intv)||intv<0||intv>30){shA('m-err','Internal: 0-30');return;}if(isNaN(extv)||extv<0||extv>70){shA('m-err','External: 0-70');return;}
+  const idx=allMarks.findIndex(m=>m.sid===sid&&m.subj===subj);
+  const entry={id:uid(),sid,subj,code:document.getElementById('m-code').value.trim(),credits:parseInt(document.getElementById('m-cr').value)||4,internal:intv,external:extv,cws:parseFloat(document.getElementById('m-cws').value)||0,practical:parseFloat(document.getElementById('m-prac').value)||0};
+  if(idx>=0)allMarks[idx]=entry;else allMarks.push(entry);
+  saveAll();renderMarks();['m-subj','m-code','m-int','m-ext','m-cws','m-prac'].forEach(id=>document.getElementById(id).value='');document.getElementById('m-cr').value=4;shA('m-ok','Marks saved!');
+}
+function delMark(id){allMarks=allMarks.filter(m=>m.id!=id);saveAll();renderMarks();}
+function renderMarks(){
+  const f=document.getElementById('m-filter')?.value||'all',tb=document.getElementById('m-body');
+  let list=allMarks;if(f!=='all')list=list.filter(m=>m.sid===f);
+  if(!list.length){tb.innerHTML='<tr><td colspan="13" style="text-align:center;color:#aaa;padding:18px;">No marks records.</td></tr>';return;}
+  tb.innerHTML=list.map(m=>{const s=students.find(x=>x.id===m.sid)||{name:'?',roll:'?'};const t=Math.min(100,m.internal+m.external);const{g}=calcG(t);const pass=g!=='F'&&m.external>=28;return`<tr><td>${s.name}</td><td>${s.roll}</td><td>${m.subj}</td><td>${m.code||'—'}</td><td>${m.credits}</td><td>${m.internal}</td><td>${m.external}</td><td>${m.cws||0}</td><td>${m.practical||0}</td><td><strong>${t}</strong></td><td class="${gCls(g)}">${g}</td><td><span class="badge ${pass?'b-pass':'b-fail'}">${pass?'Pass':'Fail'}</span></td><td><button class="btn btn-xs bd" onclick="delMark('${m.id}')">Del</button></td></tr>`;}).join('');
+}
+
+// ═══════════ ATTENDANCE ═══════════
+function markAtt(){
+  const sid=document.getElementById('a-stu').value,subj=document.getElementById('a-subj').value,date=document.getElementById('a-date').value;
+  if(!sid||!subj||!date){shA('a-err','Select student, subject and date.');return;}
+  if(allAtt.find(a=>a.sid===sid&&a.subj===subj&&a.date===date&&a.type===document.getElementById('a-type').value)){shA('a-err','Already marked.');return;}
+  allAtt.push({id:uid(),sid,subj,date,status:document.getElementById('a-status').value,type:document.getElementById('a-type').value});
+  saveAll();renderAttSummary();renderAttLog();shA('a-ok','Marked!');
+}
+function delAtt(id){allAtt=allAtt.filter(a=>a.id!=id);saveAll();renderAttLog();renderAttSummary();}
+function renderAttSummary(){
+  const f=document.getElementById('a-view-stu')?.value||'all',wrap=document.getElementById('a-summary');
+  const list=f==='all'?students:students.filter(s=>s.id===f);
+  if(!list.length){wrap.innerHTML='<p style="color:#aaa;font-size:13px;">No students.</p>';return;}
+  let html='';
+  list.forEach(s=>{const subs=[...new Set(allMarks.filter(m=>m.sid===s.id).map(m=>m.subj))];if(!subs.length)return;html+=`<div style="margin-bottom:12px;"><strong>${s.name} (${s.roll})</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">`;subs.forEach(sub=>{const r=allAtt.filter(a=>a.sid===s.id&&a.subj===sub);const pr=r.filter(a=>a.status!=='absent').length;const pct=r.length?Math.round(pr/r.length*100):0;const col=pct>=75?'#27ae60':pct>=65?'#f39c12':'#e74c3c';html+=`<div style="background:#f9fafc;border:1px solid #eee;border-radius:7px;padding:8px 11px;font-size:12px;min-width:130px;"><div style="font-weight:700;">${sub}</div><div style="font-size:17px;font-weight:700;color:${col};">${pct}%</div><div style="color:#888;">${pr}/${r.length}</div></div>`;});html+='</div></div>';});
+  wrap.innerHTML=html||'<p style="color:#aaa;font-size:13px;">Add marks first.</p>';
+}
+function renderAttLog(){
+  const tb=document.getElementById('a-log');const list=[...allAtt].reverse().slice(0,80);
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#aaa;padding:18px;">No records.</td></tr>';return;}
+  tb.innerHTML=list.map((a,i)=>{const s=students.find(x=>x.id===a.sid)||{name:'?',roll:'?'};const sc=a.status==='present'?'b-pass':a.status==='absent'?'b-fail':'b-med';return`<tr><td>${i+1}</td><td>${s.name}</td><td>${s.roll}</td><td>${a.subj}</td><td>${a.date}</td><td style="text-transform:capitalize;">${a.type}</td><td><span class="badge ${sc}" style="text-transform:capitalize;">${a.status}</span></td><td><button class="btn btn-xs bd" onclick="delAtt('${a.id}')">Del</button></td></tr>`;}).join('');
+}
+
+// ═══════════ TIMETABLE ═══════════
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const TIMES=['9:00-10:00','10:00-11:00','11:00-12:00','12:00-1:00','1:00-2:00','2:00-3:00','3:00-4:00','4:00-5:00'];
+function addTT(){const d=document.getElementById('tt-day').value,t=document.getElementById('tt-time').value,s=document.getElementById('tt-subj').value.trim();if(!s){alert('Enter subject.');return;}const idx=timetable.findIndex(x=>x.day===d&&x.time===t);const e={day:d,time:t,subj:s,fac:document.getElementById('tt-fac').value.trim(),room:document.getElementById('tt-room').value.trim()};if(idx>=0)timetable[idx]=e;else timetable.push(e);saveAll();renderTT();document.getElementById('tt-subj').value='';}
+function removeTT(d,t){timetable=timetable.filter(x=>!(x.day===d&&x.time===t));saveAll();renderTT();}
+function renderTT(){
+  const c=document.getElementById('tt-display');let h='<div class="tt-grid"><div class="tt-head">Time</div>'+DAYS.map(d=>`<div class="tt-head">${d.substring(0,3)}</div>`).join('');
+  TIMES.forEach(t=>{h+=`<div class="tt-time">${t}</div>`;DAYS.forEach(d=>{const isBreak=t==='1:00-2:00';if(isBreak){h+='<div class="tt-cell tt-break" style="font-size:10px;">Lunch</div>';return;}const sl=timetable.find(x=>x.day===d&&x.time===t);if(sl){h+=`<div class="tt-cell filled"><div style="font-weight:700;color:#1a237e;font-size:10px;">${sl.subj}</div><div style="font-size:9px;color:#888;">${sl.room||''}</div><button onclick="removeTT('${d}','${t}')" style="font-size:9px;color:#e74c3c;background:none;border:none;cursor:pointer;">✕</button></div>`;}else{h+='<div class="tt-cell" style="color:#ddd;font-size:10px;">—</div>';}});});h+='</div>';c.innerHTML=h;
+}
+function clearTT(){if(!confirm('Clear timetable?'))return;timetable=[];saveAll();renderTT();}
+function loadSampleTT(){timetable=[{day:'Monday',time:'9:00-10:00',subj:'Data Structures',fac:'Dr. Sharma',room:'301'},{day:'Monday',time:'10:00-11:00',subj:'DBMS',fac:'Prof. Verma',room:'302'},{day:'Monday',time:'2:00-3:00',subj:'DS Lab',fac:'Dr. Sharma',room:'Lab1'},{day:'Tuesday',time:'9:00-10:00',subj:'CN',fac:'Prof. Joshi',room:'401'},{day:'Tuesday',time:'11:00-12:00',subj:'OS',fac:'Dr. Singh',room:'201'},{day:'Wednesday',time:'9:00-10:00',subj:'Data Structures',fac:'Dr. Sharma',room:'301'},{day:'Wednesday',time:'11:00-12:00',subj:'SE',fac:'Dr. Mehta',room:'202'},{day:'Thursday',time:'10:00-11:00',subj:'DBMS',fac:'Prof. Verma',room:'302'},{day:'Thursday',time:'2:00-3:00',subj:'DBMS Lab',fac:'Prof. Verma',room:'Lab2'},{day:'Friday',time:'9:00-10:00',subj:'CN',fac:'Prof. Joshi',room:'401'},{day:'Friday',time:'11:00-12:00',subj:'OS',fac:'Dr. Singh',room:'201'}];saveAll();renderTT();}
+
+// ═══════════ FEES ═══════════
+function addFee(){
+  const sid=document.getElementById('f-stu').value,type=document.getElementById('f-type').value.trim(),amt=parseFloat(document.getElementById('f-amt').value)||0;
+  if(!sid){shA('f-err','Select student.');return;}if(!type||!amt){shA('f-err','Enter fee type and amount.');return;}
+  allFees.push({id:uid(),sid,type,amount:amt,paid:parseFloat(document.getElementById('f-paid').value)||0,status:document.getElementById('f-status').value,due:document.getElementById('f-due').value,paydate:document.getElementById('f-paydate').value,receipt:document.getElementById('f-receipt').value.trim(),sem:document.getElementById('f-sem').value.trim()});
+  saveAll();renderFees();['f-type','f-amt','f-paid','f-due','f-paydate','f-receipt','f-sem'].forEach(id=>document.getElementById(id).value='');shA('f-ok','Fee record added!');
+}
+function delFee(id){allFees=allFees.filter(f=>f.id!=id);saveAll();renderFees();}
+function renderFees(){
+  const f=document.getElementById('f-filter')?.value||'all',tb=document.getElementById('f-body');
+  let list=allFees;if(f!=='all')list=list.filter(x=>x.sid===f);
+  if(!list.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;color:#aaa;padding:18px;">No records.</td></tr>';return;}
+  tb.innerHTML=list.map(f=>{const s=students.find(x=>x.id===f.sid)||{name:'?',roll:'?'};const bal=f.amount-(f.paid||0);const sc=f.status==='paid'?'b-pass':f.status==='partial'?'b-med':'b-fail';return`<tr><td>${s.name}</td><td>${s.roll}</td><td>${f.type}</td><td>${f.sem||'—'}</td><td>₹${f.amount.toLocaleString()}</td><td>₹${(f.paid||0).toLocaleString()}</td><td style="color:${bal>0?'#e74c3c':'#27ae60'};">₹${bal.toLocaleString()}</td><td>${f.due||'—'}</td><td><span class="badge ${sc}" style="text-transform:capitalize;">${f.status}</span></td><td><button class="btn btn-xs bd" onclick="delFee('${f.id}')">Del</button></td></tr>`;}).join('');
+}
+
+// ═══════════ NOTICES ═══════════
+function addNotice(){const t=document.getElementById('n-title').value.trim();if(!t){alert('Enter title.');return;}notices.unshift({id:uid(),title:t,date:document.getElementById('n-date').value,cat:document.getElementById('n-cat').value,detail:document.getElementById('n-detail').value.trim()});saveAll();renderNotices();document.getElementById('n-title').value='';document.getElementById('n-detail').value='';}
+function delNotice(id){notices=notices.filter(n=>n.id!=id);saveAll();renderNotices();}
+function renderNotices(){
+  const w=document.getElementById('n-list');
+  if(!notices.length){w.innerHTML='<div class="card"><p style="color:#aaa;font-size:13px;">No notices.</p></div>';return;}
+  w.innerHTML=notices.map(n=>`<div class="card" style="border-left:4px solid #1a237e;border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:7px;"><div><span class="badge ${NC[n.cat]||'b-blue'}" style="text-transform:capitalize;margin-bottom:4px;">${n.cat}</span><div style="font-size:14px;font-weight:700;">${n.title}</div>${n.detail?`<div style="font-size:12px;color:#555;margin-top:2px;">${n.detail}</div>`:''} ${n.date?`<div style="font-size:11px;color:#aaa;margin-top:2px;">${n.date}</div>`:''}</div><button class="btn btn-xs bd" onclick="delNotice(${n.id})">Del</button></div></div>`).join('');
+}
+
+// ═══════════ APPOINTMENTS (TEACHER) ═══════════
+// Use short string keys to avoid JS integer precision bugs
+function shortId(){ return 'id_'+(Date.now()%1000000)+'_'+Math.floor(Math.random()*9999); }
+
+function addSlot(){
+  const date=document.getElementById('sl-date').value,from=document.getElementById('sl-from').value,to=document.getElementById('sl-to').value;
+  if(!date||!from||!to){shA('sl-ok','Fill date and time.');return;}
+  if(from>=to){shA('sl-ok','End time must be after start.');return;}
+  freeSlots.push({id:shortId(),day:document.getElementById('sl-day').value,date,from,to,room:document.getElementById('sl-room').value.trim(),max:parseInt(document.getElementById('sl-max').value)||1,booked:0});
+  saveAll();renderSlots();document.getElementById('sl-date').value='';shA('sl-ok','Slot added! Students can now book this slot.');
+}
+function delSlot(id){
+  if(!confirm('Delete this slot?'))return;
+  freeSlots=freeSlots.filter(s=>s.id!==id);
+  saveAll();renderSlots();
+}
+function renderSlots(){
+  const w=document.getElementById('slots-list'),td=today();
+  const up=freeSlots.filter(s=>s.date>=td).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!up.length){w.innerHTML='<p style="color:#aaa;font-size:12px;">No upcoming slots. Add one above — students will see available slots on their dashboard.</p>';return;}
+  w.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">'+up.map(s=>{
+    const av=s.max-s.booked;
+    return`<div style="background:#f5f6fa;border:1px solid #dde1ea;border-radius:8px;padding:9px 13px;min-width:175px;">
+      <div style="font-weight:700;font-size:13px;color:#1a237e;">${s.day}, ${s.date}</div>
+      <div style="font-size:12px;color:#555;">${s.from} – ${s.to}</div>
+      <div style="font-size:12px;color:#555;">${s.room||'Location TBD'}</div>
+      <div style="font-size:12px;font-weight:700;color:${av>0?'#27ae60':'#e74c3c'};">${av}/${s.max} spot(s) open</div>
+      <button class="btn btn-xs bd" onclick="delSlot('${s.id}')" style="margin-top:5px;">Remove</button>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function approveAppt(apptId){
+  // Read the slot select value directly using the apptId
+  const sel=document.getElementById('slot-for-'+apptId);
+  if(!sel){alert('Slot selector not found.');return;}
+  const slotId=sel.value;
+  if(!slotId||slotId===''){alert('Please select a time slot from the dropdown first, then click Approve.');return;}
+  const a=appointments.find(x=>x.id===apptId);
+  if(!a){alert('Appointment not found.');return;}
+  const slot=freeSlots.find(s=>s.id===slotId);
+  if(!slot){alert('Selected slot not found. Please add a slot first.');return;}
+  if(slot.booked>=slot.max){alert('This slot is already full. Please select another slot or add a new one.');return;}
+  a.status='approved';
+  a.slotId=slotId;
+  a.assignedDate=slot.date;
+  a.assignedFrom=slot.from;
+  a.assignedTo=slot.to;
+  a.assignedRoom=slot.room||'';
+  slot.booked=(slot.booked||0)+1;
+  saveAll();
+  renderPending();renderAppts();renderApptStats();renderSlots();updateApptBadge();
+}
+
+function rejectAppt(apptId){
+  const a=appointments.find(x=>x.id===apptId);
+  if(!a)return;
+  const r=prompt('Reason for rejection (optional):');
+  a.status='rejected';a.rejectReason=r||'';
+  saveAll();renderPending();renderAppts();renderApptStats();updateApptBadge();
+}
+
+function markDone(apptId){
+  const a=appointments.find(x=>x.id===apptId);
+  if(!a)return;
+  a.status='completed';
+  saveAll();renderAppts();renderApptStats();
+}
+
+function renderPending(){
+  const w=document.getElementById('pending-appts'),td=today();
+  const pend=appointments.filter(a=>a.status==='pending');
+  if(!pend.length){w.innerHTML='<p style="color:#aaa;font-size:13px;">No pending requests.</p>';return;}
+  const avSlots=freeSlots.filter(s=>s.date>=td&&(s.max-s.booked)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  w.innerHTML=pend.map(a=>{
+    const s=students.find(x=>x.id===a.sid)||{name:'?',roll:'?'};
+    const urgCol=a.urgency==='high'?'#e74c3c':a.urgency==='medium'?'#f39c12':'#27ae60';
+    const slotOpts=avSlots.length
+      ? avSlots.map(sl=>`<option value="${sl.id}">${sl.day} ${sl.date} &nbsp; ${sl.from}–${sl.to}${sl.room?' | '+sl.room:''} (${sl.max-sl.booked} open)</option>`).join('')
+      : '<option value="">No available slots — add one in the section above first</option>';
+    return`<div class="appt-pending">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">${s.name} <span style="color:#888;font-weight:400;font-size:12px;">(${s.roll})</span></div>
+          <div style="font-size:13px;color:#333;margin-top:3px;"><strong>Reason:</strong> ${a.reason}</div>
+          ${a.description?`<div style="font-size:12px;color:#555;margin-top:2px;">${a.description}</div>`:''}
+          <div style="font-size:12px;color:#888;margin-top:3px;">Requested: ${a.requestedOn} &nbsp;|&nbsp; Preferred: ${a.preferredDate||'Any'} &nbsp;|&nbsp; Urgency: <strong style="color:${urgCol};">${a.urgency}</strong></div>
+        </div>
+        <span class="badge b-med">Pending</span>
+      </div>
+      ${avSlots.length===0?`<div style="background:#fef0ef;border:1px solid #f5c6c2;border-radius:6px;padding:8px 12px;margin-top:10px;font-size:12px;color:#c0392b;">
+        ⚠ No free slots available. Go to the <strong>"Add My Free Time Slots"</strong> section above and add a slot first, then come back to approve.
+      </div>`:`<div style="margin-top:12px;">
+        <label style="font-size:11px;color:#555;font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:5px;">Select a time slot to assign:</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select id="slot-for-${a.id}" style="border:2px solid #1a237e;border-radius:6px;padding:7px 11px;font-size:13px;font-family:inherit;outline:none;flex:1;min-width:220px;background:#fff;">
+            <option value="">-- Choose a slot --</option>
+            ${slotOpts}
+          </select>
+          <button class="btn btn-sm bs" onclick="approveAppt('${a.id}')">✓ Approve &amp; Assign</button>
+          <button class="btn btn-sm bd" onclick="rejectAppt('${a.id}')">✕ Reject</button>
+        </div>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+function renderAppts(){
+  const f=document.getElementById('ap-filter')?.value||'all',tb=document.getElementById('ap-body');
+  let list=appointments;if(f!=='all')list=list.filter(a=>a.status===f);list=[...list].reverse();
+  const SC={pending:'b-med',approved:'b-blue',completed:'b-pass',rejected:'b-fail',cancelled:'b-fail'};
+  if(!list.length){tb.innerHTML='<tr><td colspan="11" style="text-align:center;color:#aaa;padding:18px;">No records.</td></tr>';return;}
+  tb.innerHTML=list.map((a,i)=>{const s=students.find(x=>x.id===a.sid)||{name:'?',roll:'?'};const slot=a.assignedDate?`${a.assignedDate} ${a.assignedFrom}–${a.assignedTo}`:'Not assigned';return`<tr><td>${i+1}</td><td><strong>${s.name}</strong></td><td>${s.roll}</td><td style="max-width:130px;">${a.reason}</td><td>${a.urgency||'—'}</td><td>${a.requestedOn}</td><td>${a.preferredDate||'—'}</td><td style="font-size:12px;">${slot}</td><td style="font-size:12px;">${a.assignedRoom||'—'}</td><td><span class="badge ${SC[a.status]||'b-blue'}" style="text-transform:capitalize;">${a.status}</span></td><td style="white-space:nowrap;">${a.status==='approved'?`<button class="btn btn-xs bs" onclick="markDone('${a.id}')">Done</button>`:''}${a.status==='pending'?`<button class="btn btn-xs bd" onclick="rejectAppt('${a.id}')">Reject</button>`:''}</td></tr>`;}).join('');
+}
+function renderApptStats(){
+  document.getElementById('ap-total').textContent=appointments.length;
+  document.getElementById('ap-pending').textContent=appointments.filter(a=>a.status==='pending').length;
+  document.getElementById('ap-approved').textContent=appointments.filter(a=>a.status==='approved').length;
+  document.getElementById('ap-done').textContent=appointments.filter(a=>a.status==='completed').length;
+}
+function updateApptBadge(){const n=appointments.filter(a=>a.status==='pending').length;const b=document.getElementById('t-appt-badge');b.textContent=n;b.style.display=n>0?'inline':'none';}
+
+// ═══════════ SETTINGS ═══════════
+function changePass(){
+  const o=document.getElementById('cp-old').value,n=document.getElementById('cp-new').value,c=document.getElementById('cp-conf').value;
+  const list=DB.load('teachers',[{username:'admin',password:'admin123',name:'Administrator'}]);
+  const t=list.find(x=>x.username===session?.username);
+  if(!t||t.password!==o){shA('cp-err','Current password wrong.');return;}if(!n){shA('cp-err','Enter new password.');return;}if(n!==c){shA('cp-err','Passwords do not match.');return;}
+  t.password=n;DB.set('teachers',list);['cp-old','cp-new','cp-conf'].forEach(id=>document.getElementById(id).value='');shA('cp-ok','Password updated!');
+}
+function addTeacher(){
+  const n=document.getElementById('t-name').value.trim(),u=document.getElementById('t-uname').value.trim(),p=document.getElementById('t-tpass').value.trim();
+  if(!n||!u||!p){shA('t-err','All fields required.');return;}
+  const list=DB.load('teachers',[{username:'admin',password:'admin123',name:'Administrator'}]);
+  if(list.find(t=>t.username===u)){shA('t-err','Username exists.');return;}
+  list.push({username:u,password:p,name:n});DB.set('teachers',list);
+  ['t-name','t-uname','t-tpass'].forEach(id=>document.getElementById(id).value='');shA('t-ok','Teacher added!');
+}
+
+// ═══════════ TEACHER DASHBOARD ═══════════
+let tDC1,tDC2;
+function tRenderDash(){
+  const total=students.length;
+  const res=students.map(s=>{const mks=allMarks.filter(m=>m.sid===s.id);if(!mks.length)return null;const tots=mks.map(m=>Math.min(100,m.internal+m.external));const avg=tots.reduce((a,b)=>a+b,0)/tots.length;const pass=mks.every(m=>{const t=Math.min(100,m.internal+m.external);return calcG(t).g!=='F'&&m.external>=28;});return{name:s.name,avg:avg.toFixed(1),pass};}).filter(Boolean);
+  const passing=res.filter(r=>r.pass).length;
+  const ca=res.length?(res.reduce((a,r)=>a+parseFloat(r.avg),0)/res.length).toFixed(1):'—';
+  document.getElementById('td-total').textContent=total;document.getElementById('td-pass').textContent=passing;document.getElementById('td-fail').textContent=res.length-passing;document.getElementById('td-avg').textContent=ca+(ca!=='—'?'%':'');
+  const c1=document.getElementById('t-dash-chart').getContext('2d');if(tDC1)tDC1.destroy();
+  if(res.length)tDC1=new Chart(c1,{type:'bar',data:{labels:res.map(r=>r.name.split(' ')[0]),datasets:[{label:'Avg %',data:res.map(r=>parseFloat(r.avg)),backgroundColor:res.map(r=>r.pass?'rgba(39,174,96,0.7)':'rgba(231,76,60,0.7)')}]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+  const c2=document.getElementById('t-pf-chart').getContext('2d');if(tDC2)tDC2.destroy();
+  tDC2=new Chart(c2,{type:'doughnut',data:{labels:['Passing','Failing','No Data'],datasets:[{data:[passing,res.length-passing,total-res.length],backgroundColor:['#27ae60','#e74c3c','#ddd']}]},options:{plugins:{legend:{position:'bottom'}}}});
+  document.getElementById('t-recent').innerHTML=students.slice(-5).reverse().map(s=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f2f8;font-size:13px;"><span><strong>${s.name}</strong> (${s.roll})</span><span class="badge b-blue">${s.branch||'—'} · ${s.sem||'—'} Sem</span></div>`).join('')||'<p style="color:#aaa;font-size:13px;">No students yet.</p>';
+  updateApptBadge();
+}
+
+// ═══════════ STUDENT VIEWS ═══════════
+function getMySid(){return session?.id;}
+function getMyMarks(){return allMarks.filter(m=>m.sid===getMySid());}
+function getMyAtt(){return allAtt.filter(a=>a.sid===getMySid());}
+function getMyFees(){return allFees.filter(f=>f.sid===getMySid());}
+function getMe(){return students.find(s=>s.id===getMySid())||{};}
+
+let sC1,sC2;
+function sRenderDash(){
+  const marks=getMyMarks(),att=getMyAtt();
+  const tots=marks.map(m=>Math.min(100,m.internal+m.external));
+  const avg=tots.length?(tots.reduce((a,b)=>a+b,0)/tots.length).toFixed(1):'—';
+  const subs=[...new Set(marks.map(m=>m.subj))];
+  const ap=subs.map(sub=>{const r=att.filter(a=>a.subj===sub);const pr=r.filter(a=>a.status!=='absent').length;return r.length?Math.round(pr/r.length*100):0;});
+  const avgAtt=ap.length?(ap.reduce((a,b)=>a+b,0)/ap.length).toFixed(0):null;
+  let sgpa='—';
+  if(marks.length){const tc=marks.reduce((a,m)=>{const t=Math.min(100,m.internal+m.external);return a+calcG(t).p*m.credits;},0);const tr=marks.reduce((a,m)=>a+m.credits,0);if(tr)sgpa=(tc/tr).toFixed(2);}
+  document.getElementById('s-cgpa').textContent=sgpa;document.getElementById('s-att').textContent=avgAtt?avgAtt+'%':'—';document.getElementById('s-avg').textContent=avg+(avg!=='—'?'%':'');document.getElementById('s-subs').textContent=marks.length;
+  const c1=document.getElementById('s-marks-chart').getContext('2d');if(sC1)sC1.destroy();
+  if(marks.length)sC1=new Chart(c1,{type:'bar',data:{labels:marks.map(m=>m.subj.length>9?m.subj.substring(0,9)+'…':m.subj),datasets:[{data:tots,backgroundColor:tots.map(t=>calcG(t).g==='F'?'rgba(231,76,60,0.7)':'rgba(26,82,118,0.7)')}]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+  const c2=document.getElementById('s-att-chart').getContext('2d');if(sC2)sC2.destroy();
+  if(subs.length)sC2=new Chart(c2,{type:'bar',data:{labels:subs.map(s=>s.length>9?s.substring(0,9)+'…':s),datasets:[{data:ap,backgroundColor:ap.map(p=>p>=75?'rgba(39,174,96,0.7)':'rgba(231,76,60,0.7)')}]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+  document.getElementById('s-quick-marks').innerHTML=marks.map(m=>{const t=Math.min(100,m.internal+m.external);const{g}=calcG(t);return`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f2f8;font-size:13px;"><span>${m.subj}</span><span class="${gCls(g)}">${t}/100 — ${g}</span></div>`;}).join('')||'<p style="color:#aaa;font-size:13px;">No marks yet.</p>';
+  document.getElementById('s-quick-notices').innerHTML=notices.slice(0,3).map(n=>`<div style="padding:5px 0;border-bottom:1px solid #f0f2f8;"><span class="badge ${NC[n.cat]||'b-blue'}" style="text-transform:capitalize;">${n.cat}</span><span style="font-size:13px;margin-left:5px;">${n.title}</span></div>`).join('')||'<p style="color:#aaa;font-size:13px;">No notices.</p>';
+  sUpdateApptBadge();
+}
+function sRenderProfile(){
+  const s=getMe();const ini=(s.name||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('s-avatar').textContent=ini;document.getElementById('s-pname').textContent=s.name||'—';document.getElementById('s-psub').textContent=[s.roll,s.branch,(s.sem||'')+' Sem'].filter(Boolean).join(' | ')||'—';
+  document.getElementById('s-personal').innerHTML=iRow('Full Name',s.name)+iRow('Date of Birth',s.dob)+iRow('Mobile',s.mobile)+iRow('Address',s.address);
+  document.getElementById('s-academic').innerHTML=iRow('Roll Number',s.roll)+iRow('Branch',s.branch)+iRow('Semester',(s.sem||'')+'  Sem')+iRow('Section',s.section)+iRow('Category',s.category);
+  document.getElementById('s-parent').innerHTML=iRow("Father's Name",s.father)+iRow("Mother's Name",s.mother)+iRow('Guardian Mobile',s.mobile);
+}
+function sRenderMarks(){
+  const marks=getMyMarks(),tb=document.getElementById('s-m-body');
+  if(!marks.length){tb.innerHTML='<tr><td colspan="12" style="text-align:center;color:#aaa;padding:20px;">No marks added yet.</td></tr>';document.getElementById('s-marks-stats').innerHTML='';return;}
+  const tots=marks.map(m=>Math.min(100,m.internal+m.external));
+  const avg=(tots.reduce((a,b)=>a+b,0)/tots.length).toFixed(1);
+  const passed=marks.filter(m=>{const t=Math.min(100,m.internal+m.external);return calcG(t).g!=='F'&&m.external>=28;}).length;
+  document.getElementById('s-marks-stats').innerHTML=`<div class="sb"><div class="sv cb">${avg}%</div><div class="sl">Average</div></div><div class="sb"><div class="sv cg">${Math.max(...tots)}</div><div class="sl">Highest</div></div><div class="sb"><div class="sv cr">${Math.min(...tots)}</div><div class="sl">Lowest</div></div><div class="sb"><div class="sv cg">${passed}/${marks.length}</div><div class="sl">Passed</div></div>`;
+  tb.innerHTML=marks.map((m,i)=>{const t=Math.min(100,m.internal+m.external);const{g,p}=calcG(t);const pass=g!=='F'&&m.external>=28;return`<tr><td>${i+1}</td><td><strong>${m.subj}</strong></td><td>${m.code||'—'}</td><td>${m.credits}</td><td>${m.internal}/30</td><td>${m.external}/70</td><td>${m.cws||0}/25</td><td>${m.practical||0}/25</td><td><strong>${t}/100</strong></td><td class="${gCls(g)}">${g}</td><td>${p}</td><td><span class="badge ${pass?'b-pass':'b-fail'}">${pass?'Pass':'Fail'}</span></td></tr>`;}).join('');
+}
+function sRenderAtt(){
+  const att=getMyAtt(),marks=getMyMarks(),subs=[...new Set(marks.map(m=>m.subj))];
+  const sw=document.getElementById('s-att-summary');
+  if(!subs.length){sw.innerHTML='<div class="card"><p style="color:#aaa;font-size:13px;">No subjects found.</p></div>';}
+  else{sw.innerHTML='<div class="g2">'+subs.map(sub=>{const r=att.filter(a=>a.subj===sub);const pr=r.filter(a=>a.status!=='absent').length;const pct=r.length?Math.round(pr/r.length*100):0;const cc=pct>=75?'att-safe':pct>=65?'att-warn':'att-low';const col=pct>=75?'#27ae60':pct>=65?'#f39c12':'#e74c3c';const need=pct<75&&r.length>0?Math.ceil((0.75*r.length-pr)/0.25):0;return`<div class="card" style="display:flex;align-items:center;gap:13px;"><div class="att-circle ${cc}">${pct}%</div><div style="flex:1;"><div style="font-weight:700;font-size:13px;">${sub}</div><div style="font-size:12px;color:#888;">${pr}/${r.length} attended</div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${col};"></div></div>${pct<75&&r.length>0?`<div style="font-size:11px;color:#e74c3c;margin-top:2px;">Need ${need} more to reach 75%</div>`:''}${pct>=75?'<div style="font-size:11px;color:#27ae60;margin-top:2px;">Attendance OK ✓</div>':''}</div></div>`;}).join('')+'</div>';}
+  const tb=document.getElementById('s-att-log');const log=[...att].reverse();
+  if(!log.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#aaa;padding:18px;">No records.</td></tr>';return;}
+  tb.innerHTML=log.map((a,i)=>{const sc=a.status==='present'?'b-pass':a.status==='absent'?'b-fail':'b-med';return`<tr><td>${i+1}</td><td>${a.date}</td><td>${a.subj}</td><td style="text-transform:capitalize;">${a.type}</td><td><span class="badge ${sc}" style="text-transform:capitalize;">${a.status}</span></td></tr>`;}).join('');
+}
+function sRenderFees(){
+  const fees=getMyFees();
+  const tot=fees.reduce((a,f)=>a+f.amount,0),paid=fees.reduce((a,f)=>a+(f.paid||0),0),due=tot-paid,pct=tot?Math.round(paid/tot*100):0;
+  document.getElementById('s-fee-stats').innerHTML=`<div class="sb"><div class="sv cb">₹${tot.toLocaleString()}</div><div class="sl">Total</div></div><div class="sb"><div class="sv cg">₹${paid.toLocaleString()}</div><div class="sl">Paid</div></div><div class="sb"><div class="sv cr">₹${due.toLocaleString()}</div><div class="sl">Due</div></div><div class="sb"><div class="sv co">${pct}%</div><div class="sl">Paid %</div></div>`;
+  const tb=document.getElementById('s-f-body');
+  if(!fees.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#aaa;padding:18px;">No fee records.</td></tr>';return;}
+  tb.innerHTML=fees.map((f,i)=>{const bal=f.amount-(f.paid||0);const sc=f.status==='paid'?'b-pass':f.status==='partial'?'b-med':'b-fail';return`<tr><td>${i+1}</td><td>${f.type}</td><td>${f.sem||'—'}</td><td>₹${f.amount.toLocaleString()}</td><td>₹${(f.paid||0).toLocaleString()}</td><td style="color:${bal>0?'#e74c3c':'#27ae60'};">₹${bal.toLocaleString()}</td><td>${f.due||'—'}</td><td><span class="badge ${sc}" style="text-transform:capitalize;">${f.status}</span></td></tr>`;}).join('');
+}
+let sCChart;
+function sRenderCGPA(){
+  const marks=getMyMarks();
+  if(!marks.length){document.getElementById('s-cgpa-val').textContent='—';return;}
+  const tc=marks.reduce((a,m)=>{const t=Math.min(100,m.internal+m.external);return a+calcG(t).p*m.credits;},0);const tr=marks.reduce((a,m)=>a+m.credits,0);const sgpa=tr?(tc/tr).toFixed(2):'—';
+  document.getElementById('s-cgpa-val').textContent=sgpa;document.getElementById('s-cgpa-bar').style.width=(parseFloat(sgpa)/10*100)+'%';
+  let cls='',clr='#888';if(sgpa>=9){cls='Outstanding';clr='#1e8449';}else if(sgpa>=8){cls='Excellent';clr='#27ae60';}else if(sgpa>=7){cls='Very Good';clr='#2980b9';}else if(sgpa>=6){cls='Good';clr='#8e44ad';}else if(sgpa>=5){cls='Average';clr='#f39c12';}else{cls='Needs Improvement';clr='#e74c3c';}
+  document.getElementById('s-cgpa-class').innerHTML=`<span style="color:${clr};">${cls}</span>`;
+  document.getElementById('s-grade-pts').innerHTML=marks.map(m=>{const t=Math.min(100,m.internal+m.external);const{g,p}=calcG(t);return`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0f2f8;font-size:13px;"><span>${m.subj}</span><span class="${gCls(g)}">${g}–${p}pts×${m.credits}cr</span></div>`;}).join('')+`<div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:700;font-size:13px;border-top:2px solid #eaecf4;margin-top:3px;"><span>SGPA</span><span style="color:#1a5276;">${sgpa}/10</span></div>`;
+  const ctx=document.getElementById('s-cgpa-chart').getContext('2d');if(sCChart)sCChart.destroy();
+  sCChart=new Chart(ctx,{type:'bar',data:{labels:marks.map(m=>m.subj.length>9?m.subj.substring(0,9)+'…':m.subj),datasets:[{data:marks.map(m=>Math.min(100,m.internal+m.external)),backgroundColor:marks.map(m=>calcG(Math.min(100,m.internal+m.external)).g==='F'?'rgba(231,76,60,0.7)':'rgba(26,82,118,0.7)')}]},options:{scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+}
+function sRenderNotices(){
+  const w=document.getElementById('s-notices');
+  if(!notices.length){w.innerHTML='<p style="color:#aaa;font-size:13px;">No notices yet.</p>';return;}
+  w.innerHTML=notices.map(n=>`<div style="border-left:4px solid #1a5276;padding:10px 14px;margin-bottom:8px;background:#f0f4f8;border-radius:0 6px 6px 0;"><span class="badge ${NC[n.cat]||'b-blue'}" style="text-transform:capitalize;margin-bottom:4px;">${n.cat}</span><div style="font-size:14px;font-weight:700;">${n.title}</div>${n.detail?`<div style="font-size:12px;color:#555;margin-top:2px;">${n.detail}</div>`:''} ${n.date?`<div style="font-size:11px;color:#aaa;margin-top:2px;">${n.date}</div>`:''}</div>`).join('');
+}
+
+// ═══════════ APPOINTMENTS (STUDENT) ═══════════
+function raiseAppt(){
+  const reason=document.getElementById('ap-reason').value;
+  if(!reason){shA('ap-err','Please select a reason.');return;}
+  const my=appointments.filter(a=>a.sid===getMySid()&&a.status==='pending');
+  if(my.length>=2){shA('ap-err','You have 2 pending requests already. Wait for teacher response.');return;}
+  const newId=shortId();
+  appointments.push({id:newId,sid:getMySid(),reason,description:document.getElementById('ap-desc').value.trim(),preferredDate:document.getElementById('ap-pref').value,urgency:document.getElementById('ap-urgency').value,status:'pending',requestedOn:new Date().toLocaleDateString('en-IN'),assignedDate:'',assignedFrom:'',assignedTo:'',assignedRoom:'',rejectReason:''});
+  saveAll();['ap-reason','ap-desc','ap-pref'].forEach(id=>document.getElementById(id).value='');
+  shA('ap-ok','Request submitted! Teacher will assign a slot soon.');
+  sRenderAppts();sUpdateApptBadge();
+}
+function cancelAppt(id){
+  if(!confirm('Cancel this request?'))return;
+  const a=appointments.find(x=>x.id===id);
+  if(a){a.status='cancelled';saveAll();sRenderAppts();sUpdateApptBadge();}
+}
+function sRenderAppts(){
+  const td=today();
+  const slots=freeSlots.filter(s=>s.date>=td&&(s.max-s.booked)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('s-avail-slots').innerHTML=!slots.length
+    ?'<p style="color:#aaa;font-size:13px;">No free slots available right now. Submit a request and the teacher will assign a time.</p>'
+    :'<div style="display:flex;flex-wrap:wrap;gap:9px;">'+slots.map(s=>`
+      <div class="appt-slot">
+        <div style="font-weight:700;color:#1e8449;font-size:12px;">${s.day}</div>
+        <div style="font-size:14px;font-weight:700;">${s.date}</div>
+        <div style="font-size:12px;color:#555;">${s.from} – ${s.to}</div>
+        <div style="font-size:12px;color:#555;">${s.room||'Location TBD'}</div>
+        <div style="font-size:11px;font-weight:700;color:#27ae60;">${s.max-s.booked} spot(s) open</div>
+      </div>`).join('')+'</div>';
+  const mine=appointments.filter(a=>a.sid===getMySid()).reverse();
+  const ST={
+    pending:{bg:'#fff8e1',br:'#ffe082',lbl:'Pending — Waiting for teacher to assign slot'},
+    approved:{bg:'#e8f5e9',br:'#a9dfbf',lbl:'Approved ✓ — Slot Assigned!'},
+    completed:{bg:'#e8eaf6',br:'#c5cae9',lbl:'Completed'},
+    rejected:{bg:'#fde8e8',br:'#f5c6c2',lbl:'Rejected'},
+    cancelled:{bg:'#f5f5f5',br:'#ddd',lbl:'Cancelled'}
+  };
+  document.getElementById('s-my-appts').innerHTML=!mine.length
+    ?'<p style="color:#aaa;font-size:13px;">No requests yet.</p>'
+    :mine.map(a=>{
+      const st=ST[a.status]||ST.pending;
+      return`<div style="background:${st.bg};border:1px solid ${st.br};border-radius:10px;padding:14px 16px;margin-bottom:11px;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="flex:1;">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#666;margin-bottom:4px;">${st.lbl}</div>
+            <div style="font-size:14px;font-weight:700;">${a.reason}</div>
+            ${a.description?`<div style="font-size:12px;color:#555;margin-top:2px;">${a.description}</div>`:''}
+            <div style="font-size:12px;color:#888;margin-top:3px;">Submitted: ${a.requestedOn} | Preferred: ${a.preferredDate||'Any'} | Urgency: ${a.urgency}</div>
+            ${a.status==='approved'?`<div style="margin-top:10px;background:#fff;border:1px solid #a9dfbf;border-radius:8px;padding:10px 13px;">
+              <div style="font-size:11px;color:#555;font-weight:700;text-transform:uppercase;margin-bottom:3px;">Your Confirmed Slot</div>
+              <div style="font-size:17px;font-weight:700;color:#1e8449;">${a.assignedDate}</div>
+              <div style="font-size:14px;color:#222;">${a.assignedFrom} — ${a.assignedTo}</div>
+              <div style="font-size:13px;color:#555;">${a.assignedRoom||'Location TBD'}</div>
+            </div>`:''}
+            ${a.status==='rejected'&&a.rejectReason?`<div style="font-size:12px;color:#c0392b;margin-top:5px;">Reason: ${a.rejectReason}</div>`:''}
+          </div>
+          ${a.status==='pending'?`<button onclick="cancelAppt('${a.id}')" style="background:none;border:1px solid #e74c3c;color:#e74c3c;border-radius:5px;padding:3px 9px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;align-self:flex-start;">Cancel</button>`:''}
+        </div>
+      </div>`;
+    }).join('');
+}
+function sUpdateApptBadge(){
+  const n=appointments.filter(a=>a.sid===getMySid()&&a.status==='approved').length;
+  const b=document.getElementById('s-appt-badge');
+  b.style.display=n>0?'inline':'none';
+}
+
+// ═══════════ INIT ═══════════
+document.getElementById('a-date').value=today();
+document.getElementById('sl-date').value=today();
+document.getElementById('n-date').value=today();
+document.getElementById('ap-pref').value=today();
+</script>
+</body>
+</html>
